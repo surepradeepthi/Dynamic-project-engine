@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Pricing Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Clean Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-logo-wrap">
+                    <svg width="38" height="38" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="44" height="44" rx="10" fill="url(#logo_bg)" />
+                        <path d="M10 32L18 22L25 28L34 14" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M28 14H34V20" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="34" cy="14" r="3.5" fill="#10b981"/>
+                        <path d="M12 18C15 15 20 15 24 18" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+                        <defs>
+                            <linearGradient id="logo_bg" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#0f172a"/>
+                                <stop offset="1" stop-color="#1e293b"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Dynamic Pricing Engine</h1>
+                    <p class="subtitle">Multi-Domain AI Demand Forecasting & Real-Time Price Optimization (in ₹)</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn btn-theme" id="btn-theme-toggle" title="Toggle Light/Dark Theme">
+                    <span id="theme-icon">☀️</span> <span id="theme-text">Light Mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Domain Navigation Tabs -->
+        <nav class="domain-tabs" role="tablist">
+            <button class="tab-btn active" data-domain="airlines" id="tab-airlines">
+                <span class="tab-icon">✈️</span> Airline Flights
+            </button>
+            <button class="tab-btn" data-domain="hotels" id="tab-hotels">
+                <span class="tab-icon">🏨</span> Hotel Rooms
+            </button>
+            <button class="tab-btn" data-domain="retail" id="tab-retail">
+                <span class="tab-icon">🛍️</span> Retail Products
+            </button>
+            <button class="tab-btn" data-domain="travel" id="tab-travel">
+                <span class="tab-icon">🏖️</span> Travel Packages
+            </button>
+        </nav>
+
+        <!-- Main 2-Column Dashboard Grid (Optimized & Well-Organized) -->
+        <main class="dashboard-grid">
+            
+            <!-- Column 1: Market Parameters & Controls -->
+            <section class="card controls-card">
+                <div class="card-header">
+                    <h2 class="card-title"><span id="domain-icon-title">✈️</span> Market Parameters</h2>
+                    <span class="badge" id="domain-badge-name">Airlines</span>
+                </div>
+
+                <!-- Catalog Item Selector -->
+                <div class="form-group item-select-group">
+                    <label for="item-select">Select Catalog Item</label>
+                    <select id="item-select" class="form-select">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+
+                <form id="pricing-form" class="controls-form" onsubmit="return false;">
+                    <div id="dynamic-fields-container" class="fields-grid"></div>
+
+                    <!-- Customer Segmentation -->
+                    <div class="form-group segment-group">
+                        <label for="customer-segment">Customer Behavior Profile</label>
+                        <select id="customer-segment" class="form-select">
+                            <option value="regular">Regular Customer (Standard Demand)</option>
+                            <option value="price_sensitive">Price-Sensitive (Discount Seeker -8%)</option>
+                            <option value="vip_premium">VIP / Business Priority (Low Elasticity +8%)</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="btn btn-primary btn-block" id="btn-recalculate">
+                        ⚡ Recalculate Optimal Price
+                    </button>
+                </form>
+            </section>
+
+            <!-- Column 2: Results, Factor Attribution, Graphs & Timeline Simulator -->
+            <div class="main-display-column">
+                
+                <!-- Row 1: Primary KPI Cards & Immediate Factor Attribution -->
+                <section class="card results-card">
+                    <div class="card-header">
+                        <h2 class="card-title">AI Recommendation & Impact</h2>
+                        <span class="badge badge-success" id="revenue-lift-badge">+0.0% Revenue Lift</span>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-box primary-kpi">
+                            <span class="kpi-label">Recommended Optimal Price</span>
+                            <div class="kpi-value-row">
+                                <span class="currency-symbol">₹</span>
+                                <span class="kpi-value" id="kpi-opt-price">0</span>
+                            </div>
+                            <span class="kpi-subtext" id="kpi-static-comparison">vs Static Baseline: ₹0</span>
+                        </div>
+
+                        <div class="kpi-box">
+                            <span class="kpi-label">Forecasted Demand</span>
+                            <div class="kpi-value-row">
+                                <span class="kpi-value" id="kpi-demand">0</span>
+                                <span class="kpi-unit" id="kpi-unit">units</span>
+                            </div>
+                            <span class="kpi-subtext">ML Elasticity Prediction</span>
+                        </div>
+
+                        <div class="kpi-box">
+                            <span class="kpi-label">Estimated Revenue</span>
+                            <div class="kpi-value-row">
+                                <span class="currency-symbol">₹</span>
+                                <span class="kpi-value" id="kpi-revenue">0</span>
+                            </div>
+                            <span class="kpi-subtext text-success" id="kpi-rev-lift">+0.0% vs Static</span>
+                        </div>
+
+                        <div class="kpi-box">
+                            <span class="kpi-label">Net Profit</span>
+                            <div class="kpi-value-row">
+                                <span class="currency-symbol">₹</span>
+                                <span class="kpi-value" id="kpi-profit">0</span>
+                            </div>
+                            <span class="kpi-subtext text-success" id="kpi-profit-lift">+0.0% margin boost</span>
+                        </div>
+                    </div>
+
+                    <!-- "Why This Price?" Factor Attribution (Positioned directly under KPIs) -->
+                    <div class="explainability-box">
+                        <h3 class="explain-title">🔍 "Why This Price?" Factor Attribution</h3>
+                        <div id="factor-list" class="factor-grid">
+                            <!-- Injected by JS as responsive cards -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Row 2: Analytics, Evaluation & Superior Graphical Representations -->
+                <section class="card analytics-card">
+                    <div class="card-header">
+                        <h2 class="card-title">ML Analytics & Visualizations</h2>
+                        <!-- Model Evaluation Metrics Inline -->
+                        <div class="eval-metrics-inline">
+                            <span class="eval-badge"><strong>R²:</strong> <span id="eval-r2" class="text-success">0.00</span></span>
+                            <span class="eval-badge"><strong>RMSE:</strong> <span id="eval-rmse">0.00</span></span>
+                            <span class="eval-badge"><strong>MAE:</strong> <span id="eval-mae">0.00</span></span>
+                        </div>
+                    </div>
+
+                    <!-- 2 Main Analytical Graphs -->
+                    <div class="charts-row">
+                        <div class="chart-wrapper">
+                            <h3 class="chart-title">Price Elasticity & Profit Maximization Curve (₹)</h3>
+                            <p class="chart-desc">Demonstrates demand decay and optimal profit peak P*</p>
+                            <canvas id="elasticityChart"></canvas>
+                        </div>
+
+                        <div class="chart-wrapper">
+                            <h3 class="chart-title">Revenue & Profit Impact (A/B Benchmark in ₹)</h3>
+                            <p class="chart-desc">Static Fixed Pricing vs AI Dynamic Pricing</p>
+                            <canvas id="revenueImpactChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row: Demand Drivers (Excluding Price) & Dynamic Time Simulator -->
+                    <div class="charts-row drivers-simulator-row">
+                        <div class="chart-wrapper">
+                            <h3 class="chart-title">Key Demand Drivers (ML Feature Weights)</h3>
+                            <p class="chart-desc">Feature importance of market and consumer factors</p>
+                            <canvas id="secondaryChart"></canvas>
+                        </div>
+
+                        <div class="chart-wrapper simulator-chart-wrapper">
+                            <div class="sim-header-row">
+                                <div>
+                                    <h3 class="chart-title">⏳ Dynamic Time-Series Price Trajectory</h3>
+                                    <p class="chart-desc">Simulates prices as booking window & inventory evolve</p>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" id="btn-run-simulation" type="button">
+                                    ▶ Run Simulation
+                                </button>
+                            </div>
+                            <canvas id="timeSeriesChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Dynamic Pricing Engine • Explainable AI Demand Forecasting & Real-Time Price Optimization in Indian Rupees (₹)</p>
+        </footer>
+    </div>
+
+    <!-- Application Script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
